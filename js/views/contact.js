@@ -15,8 +15,8 @@ export function renderContact(container, { about, contact }) {
           <a class="contact__email-link" href="${contact.emailHref}">${contact.emailLabel}</a>
         </div>
       </div>
-      <div class="contact__links">${contact.buttons.map((b, i) =>
-        html`<a class="btn ${i === 0 ? "btn-primary" : "btn-secondary"}" href="${b.url}" target="_blank" rel="noreferrer">${b.label}</a>`)}</div>
+      <div class="contact__links">${contact.buttons.map(b =>
+        html`<a class="btn btn-secondary" href="${b.url}" target="_blank" rel="noreferrer">${b.label}</a>`)}</div>
       <p class="contact__footer">${about.footer}</p>
     </div>
   </div>`;
