@@ -189,6 +189,15 @@ export class App {
       }
       // the stage shows, so this reading needs none of GraphView#measure's hide-and-show
       if (compact) this.graph.measure();
+    } else {
+      // The stage is hidden, so its size can't be read, but the List and Contact
+      // views still need the right layout when the window is resized under them.
+      // The stage re-measures (and resets its anchors) when it shows again.
+      const compact = isCompact();
+      if (compact !== this.state.compact) {
+        this.sim.compact = compact;
+        this.setState({ compact });
+      }
     }
     // a project opened from the List view shows the sheet too, so this runs regardless
     this.sizeSheet();
@@ -266,6 +275,8 @@ export class App {
     const st = this.state;
     const onProjects = st.view === "projects";
     this.root.toggleAttribute("data-compact", st.compact);
+    // lets the stylesheet fit the shared header to the view under it (css/views/contact.css)
+    this.root.dataset.showing = st.view;
     this.header.update(st);
     this.stage.hidden = !(onProjects && st.mode === "graph");
     this.listView.hidden = !(onProjects && st.mode === "list");

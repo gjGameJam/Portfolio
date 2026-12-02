@@ -1,23 +1,29 @@
-// The Contact view: portrait, About text, email, link buttons and footer.
-// Static once rendered.
+// The Contact view: portrait beside the About text, with the email and link
+// buttons under the text, and the footer at the foot of the view. Static once
+// rendered.
 
 import { html } from "../lib/html.js";
 import { mediaURL } from "../model/projects.js";
+
+const isPDF = url => /\.pdf$/i.test(url);
 
 export function renderContact(container, { about, contact }) {
   container.innerHTML = html`<div class="contact">
     <img class="contact__portrait" src="${mediaURL(about.portrait.src)}" alt="${about.portrait.alt}">
     <div class="contact__body">
       <div class="contact__bio">${about.paragraphs.map(p => html`<p class="contact__paragraph">${p}</p>`)}</div>
-      <div class="contact__card">
+      <div class="contact__reach">
         <div class="contact__email">
           <span class="eyebrow">Email</span>
           <a class="contact__email-link" href="${contact.emailHref}">${contact.emailLabel}</a>
         </div>
+        <div class="contact__links">${contact.buttons.map(b =>
+          html`<a class="btn btn-secondary" href="${b.url}" target="_blank" rel="noreferrer">${b.label}${
+            isPDF(b.url)
+              ? html`<span class="contact__link-tag">PDF</span>`
+              : html`<span class="contact__link-arrow" aria-hidden="true">↗</span>`}</a>`)}</div>
       </div>
-      <div class="contact__links">${contact.buttons.map(b =>
-        html`<a class="btn btn-secondary" href="${b.url}" target="_blank" rel="noreferrer">${b.label}</a>`)}</div>
-      <p class="contact__footer">${about.footer}</p>
     </div>
-  </div>`;
+  </div>
+  <p class="contact__footer">${about.footer}</p>`;
 }

@@ -1,85 +1,165 @@
-/* The Contact view: portrait beside the About text, the email card, the link
-   buttons and the footer. The two columns wrap to one on narrow screens. */
+/* The Contact view: portrait beside the About text, with the email and link
+   buttons under the text, and the footer at the foot of the view.
+
+   Desktop layout: one centred container, at most --contact-max wide.
+   - Spare width goes evenly to both sides, never into the gaps between columns
+     (that is what left earlier versions stranded in a corner on big monitors).
+   - The page header's title moves in to the container's left edge while Contact
+     shows, so the heading and the content share one edge. The Projects/Contact
+     tabs stay put: they are site navigation, and they shouldn't jump on click.
+   - The view fills the height under the header. The content block is centred
+     in it vertically and the footer sits at the bottom, so a tall screen doesn't
+     leave the block hugging the top.
+   - Body copy is fluid from 16px to 18px (about 17px on a 1745px window), with
+     lines held under about 62ch.
+
+   Compact (phones and short windows): one column at the usual 20px gutter. */
+
+[data-app] {
+  --contact-max: 1200px;
+  --contact-photo-max: 440px;
+  --contact-text-max: 18px;
+  /* the side padding that centres a --contact-max column, never under the 44px gutter */
+  --contact-inset: max(44px, calc((100% - var(--contact-max)) / 2));
+}
+/* Big monitors at 100% scaling (1440p and up): spend the room on a larger photo
+   and type, not on longer lines; the measure stays at 62ch. */
+@media (min-width: 2200px) {
+  [data-app] { --contact-max: 1480px; --contact-photo-max: 540px; --contact-text-max: 21px; }
+}
+@media (min-width: 3200px) {
+  [data-app] { --contact-max: 2000px; --contact-photo-max: 740px; --contact-text-max: 28px; }
+}
+
+[data-showing="contact"]:not([data-compact]) .site-header {
+  padding-inline: var(--contact-inset);
+}
 
 .contact-view {
   position: relative;
   z-index: 2;
   flex: 1;
-  overflow-y: auto;
-  padding: 24px 44px 60px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  row-gap: clamp(20px, 3vh, 48px);
+  padding: clamp(20px, 3vh, 72px) var(--contact-inset) clamp(12px, 2vh, 32px);
 }
-[data-compact] .contact-view { padding-inline: 20px; }
+[data-compact] .contact-view { padding: 24px 20px 28px; }
 
 .contact {
-  display: flex;
-  gap: 40px;
-  align-items: flex-start;
-  flex-wrap: wrap;
-  max-width: 920px;
+  align-self: center;
+  display: grid;
+  grid-template-columns: clamp(240px, 35%, var(--contact-photo-max)) minmax(0, 1fr);
+  column-gap: clamp(40px, 5vw, 88px);
+  align-items: start;
 }
+[data-compact] .contact { grid-template-columns: minmax(0, 1fr); row-gap: 32px; }
 
 .contact__portrait {
-  width: 260px;
-  max-width: 100%;
+  width: 100%;
   /* The crop's own ratio, so nothing is cut a second time here. It tracks
      about.portrait.crop in content/site.json: widened right on 2026-09-19 from
      431/665 (the Wix crop) so the neon sign reads. */
   aspect-ratio: 838 / 1089;
   object-fit: cover;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid rgb(var(--line) / .12);
   display: block;
-  flex: none;
 }
+[data-compact] .contact__portrait { width: 260px; max-width: 100%; }
+
+/* ---- text column ---- */
 
 .contact__body {
   display: flex;
   flex-direction: column;
-  gap: 26px;
-  flex: 1;
-  min-width: min(280px, 100%);
+  gap: clamp(28px, 2vw, 40px);
+  max-width: 62ch;
+  /* the reading size; max-width's ch resolves against it */
+  font-size: clamp(16px, 0.75rem + 0.3vw, var(--contact-text-max));
 }
 
 .contact__bio {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 1em;
+  /* lift the first line so its letters, not its line box, sit level with the photo's top */
+  margin-top: -0.36em;
 }
+[data-compact] .contact__bio { margin-top: 0; }
 
 .contact__paragraph {
   margin: 0;
-  font: 400 15px/1.68 var(--font-body);
+  font: 400 1em/1.62 var(--font-body);
   color: var(--ink-copy);
   text-wrap: pretty;
 }
 
-.contact__card {
+/* ---- email and links, under a hairline ---- */
+
+.contact__reach {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 26px 28px;
-  border-radius: var(--radius-lg);
-  background: rgb(var(--surface) / .7);
-  border: 1px solid rgb(var(--line) / .10);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: clamp(24px, 2vw, 36px);
+  border-top: 1px solid rgb(var(--line) / .10);
 }
 
 .contact__email {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 0.6em;
+  min-width: 0;
 }
+/* the shared 10px eyebrow, scaled with the big-monitor steps */
+.contact__email .eyebrow { font-size: calc(var(--contact-text-max) * 0.56); }
 
-/* the address is one unbreakable word, wider than the card on the narrowest phones */
-.contact__email-link { font: 400 20px/1.2 var(--font-heading); overflow-wrap: anywhere; }
+/* The address is one unbreakable word; anywhere-wrapping only matters on the
+   narrowest phones. */
+.contact__email-link {
+  /* in step with the body copy: about 1.45x its size */
+  font: 400 calc(1.45em) / 1.2 var(--font-heading);
+  color: var(--color-sage);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: rgb(143 214 176 / .35);
+  overflow-wrap: anywhere;
+  transition: color .2s ease, text-decoration-color .2s ease;
+}
+.contact__email-link:hover {
+  color: var(--link-hover);
+  text-decoration-color: currentColor;
+}
 
 .contact__links {
   display: flex;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 10px;
 }
+.contact__links .btn {
+  min-height: 2.9em;   /* 44px at the 15px label size */
+  padding: 0 0.95em;
+  gap: 0.5em;
+  font-size: 0.88em;
+}
+.contact__link-arrow { opacity: .55; }
+.contact__link-tag {
+  font: 600 10px/1 var(--font-body);
+  letter-spacing: .1em;
+  color: var(--ink-label);
+  padding: 3px 5px;
+  border: 1px solid rgb(var(--line) / .16);
+  border-radius: 4px;
+}
+
+/* ---- footer, at the foot of the view ---- */
 
 .contact__footer {
   margin: 0;
-  font: 400 12px/1.5 var(--font-body);
+  /* 13px, scaled with the big-monitor steps */
+  font: 400 calc(var(--contact-text-max) * 0.72)/1.5 var(--font-body);
   color: var(--ink-muted);
 }
