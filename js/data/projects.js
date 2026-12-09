@@ -71,7 +71,7 @@ export const PROJECTS = [
     areas: ["ai", "games"],
     tier: 1,
     blurb: "A genetic algorithm folds and throws paper gliders in simulation, evolving them for distance.",
-    desc: "Folded evolves paper gliders. A genetic algorithm maps genes to each sheet's characteristics and scores fitness by the distance a glider travels, a folding algorithm turns those characteristics into glider geometry by generating triangle meshes for every obtainable paper configuration, and an aerodynamics simulation assuming laminar flow throws them. I built it in Unity after wondering why evolution is so rarely run inside environments modeled on real physics, where it could expose misconceptions in how aerodynamics is taught. Rectangular wings are the next step, and they need heavier math than the dart configurations it folds today. Gliders are mean green machines too: about as eco-friendly as aircraft get, no fuel, nothing but nature keeping them up.",
+    desc: "Folded evolves paper into families of gliders optimizing the glide ratio. A genetic algorithm maps genes to each sheet's characteristics and scores fitness by the distance a glider travels, a folding algorithm turns those characteristics into glider geometry by generating triangle meshes for every obtainable paper configuration, and an aerodynamics simulation assuming laminar flow throws them. I built it in Unity after wondering why evolution is so rarely run inside environments modeled on real physics, where it could expose misconceptions in how aerodynamics is represented. The first iteration only evolved only dart gliders starting with half circle paper. The current iteration uses A4 paper that can fold in any direction, allowing the newly added CVT MAP-Elites diversity algorithm to allow a myriad families of gliders to emerge. Gliders are mean green machines too: about as eco-friendly as aircraft get, no fuel, nothing but nature keeping them up.",
     tags: ["C#", "Unity", "Genetic algorithm", "Aerodynamics sim", "Procedural meshes"],
     order: { ai: 1, games: 1 },
     links: [
@@ -621,10 +621,10 @@ export const PROJECTS = [
     media: {
       videos: [
         {
-          src: "games/a01baa_7325bc41422c4e239e75bb4ea15d3336.mp4",
+          src: "games/galaxian_gameplay.mp4",
           width: 1920,
-          height: 1080,
-          poster: "games/a01baa_7325bc41422c4e239e75bb4ea15d3336f000.webp"
+          height: 998,
+          poster: "games/galaxian_gameplay_poster.webp"
         }
       ],
       images: [
