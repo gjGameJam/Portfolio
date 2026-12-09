@@ -68,9 +68,29 @@
 }
 [data-compact] .contact__portrait { width: 260px; max-width: 100%; }
 
+/* The portrait with a second, small photo inset on its top-left corner, over
+   the plain wall. It is laid over the portrait, so it adds no height: the view
+   still fits a 1745x808 window without scrolling. */
+.contact__photos { position: relative; }
+[data-compact] .contact__photos { width: 260px; max-width: 100%; }
+.contact__snapshot {
+  position: absolute;
+  top: 3%;
+  left: 4%;
+  width: 36%;
+  aspect-ratio: 640 / 531;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 2px solid rgb(255 255 255 / .85);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+  display: block;
+}
+
 /* ---- text column ---- */
 
 .contact__body {
+  /* as tall as the photo, so the link buttons end level with its bottom edge */
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: clamp(28px, 2vw, 40px);
@@ -97,24 +117,24 @@
 
 /* ---- email and links, under a hairline ---- */
 
+/* The body's gap sets the least space on each side of the hairline. When the
+   photo is taller than the text, the auto margins split the spare height evenly
+   above and below it, so the two sides always match. */
+.contact__rule {
+  width: 100%;
+  height: 0;
+  margin: auto 0;
+  border: 0;
+  border-top: 1px solid rgb(var(--line) / .10);
+}
+
 .contact__reach {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding-top: clamp(24px, 2vw, 36px);
-  border-top: 1px solid rgb(var(--line) / .10);
 }
-
-.contact__email {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-  min-width: 0;
-}
-/* the shared 10px eyebrow, scaled with the big-monitor steps */
-.contact__email .eyebrow { font-size: calc(var(--contact-text-max) * 0.56); }
 
 /* The address is one unbreakable word; anywhere-wrapping only matters on the
    narrowest phones. */

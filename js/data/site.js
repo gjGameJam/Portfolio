@@ -5,15 +5,19 @@ export const SITE = {
     heading: "Grant Benson",
     subtitle: "Projects across AI/ML, games and simulation, and cybersecurity."
   },
-  contactHeader: { heading: "Get in touch", subtitle: "Happy to talk about any of the work in the graph." },
+  contactHeader: { heading: "Get in touch", subtitle: "Always up to talk games, AI/ML, or anything on the graph." },
   about: {
     paragraphs: [
-      "I am an SDET at Prometheus Group, where I build the Playwright and C# automation our releases ship against.",
-      "I studied Computer Science at NC State, graduating in 2025 with a B.S., and opted into the game development concentration. That is where my passion for applied AI began, much of it explored through games and simulations.",
-      "I fell in love with computer science and AI/ML as mediums of creative expression. I yearn to make the world a better place via smart solutions to at least one of the many problems plaguing it. I am always finding new applications for new languages and tech stacks.",
-      "I love learning about computer science topics like artificial intelligence, machine learning, and game engines and graphics. The graph holds a few years of that: special topic coursework, game jams, and side projects. Feast your eyes!",
-      "My hobbies include Brazilian jiu-jitsu, swimming, weightlifting, and game development."
+      "I work as an SDET at Prometheus Group, building the Playwright and C# automation our releases ship against.",
+      "At NC State (B.S. in Computer Science, 2025, game development concentration) I found the video game development club as an educational haven of graphics, AI, and design principles I use every day. Being an officer there, and later helping plan the inaugural Triangle Game Jam, was as much fun as making the games/program. Nothing beats watching someone ship their first one.",
+      "Games are also where applied AI got its hooks in: flocking sims, agents, and models you can watch misbehave and/or learn. The rest of the graph is coursework and side projects that grew out of that curiosity. Feast your eyes!",
+      "Away from the keyboard it's Brazilian jiu-jitsu, swimming, and weightlifting."
     ],
+    // a small second photo, inset on the portrait's corner
+    snapshot: {
+      src: "about/jiujitsu.webp",
+      alt: "Grant and a training partner in white Irongrip Jiu-Jitsu gis, smiling on the mats at the gym"
+    },
     footer: "©2026 by Grant Benson. Content available for use and sharing.",
     portrait: {
       src: "about/portrait_wide.webp",
