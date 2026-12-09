@@ -147,6 +147,48 @@ export const PROJECTS = [
     year: 2026
   },
   {
+    id: "oeisbot",
+    name: "OEISBot",
+    areas: ["ai"],
+    tier: 2,
+    blurb: "Hunts for OEIS sequences that need more terms, computes them in a sandbox and queues the verified ones for review.",
+    desc: "OEISBot is an autonomous, agentic pipeline that searches for new terms of integer sequences in the OEIS, the reference database of integer sequences. Each night an unattended daemon selects candidates from roughly 27,000 sequences marked as needing more terms, runs their published PARI/GP programs (or, optionally, LLM-written ones) inside a resource-capped sandbox, and accepts a result only after the program reproduces every known term. Across about 1,500 runs it produced 15 candidate extensions, including 18 previously unpublished terms of A385331 that were independently re-verified. The harder engineering was in not trusting its own output: review caught two \"wins\" built on conjectured formulas and one wrong term caused by floating-point rounding, and each became a pipeline rule that now refuses that class of program. I built it with AI coding agents under a strict process of adversarial review agents, mutation testing and a 1,658-test suite, and with a human-in-the-loop dashboard, because OEIS policy rules out automated submissions.",
+    tags: ["Python", "PARI/GP", "Ollama", "SQLite", "Windows sandbox"],
+    order: { ai: 4 },
+    links: [
+      {
+        kind: "repo",
+        label: "View on GitHub",
+        url: "https://github.com/gjGameJam/OEISBot",
+        primary: true
+      }
+    ],
+    media: {
+      images: [
+        {
+          src: "repo/oeisbot_estimator_accuracy.webp",
+          width: 1899,
+          height: 941,
+          caption: "Estimator accuracy: predicted against actual time for each new term"
+        },
+        {
+          src: "repo/oeisbot_pick_map.webp",
+          width: 1001,
+          height: 934,
+          caption: "Pick map: each tile is a sequence, sized by its chance of being picked next"
+        },
+        {
+          src: "repo/oeisbot_run_history.webp",
+          width: 1306,
+          height: 634,
+          caption: "Run history: runs, wins and machine hours per day"
+        }
+      ]
+    },
+    thumb: "thumbs/oeisbot.webp",
+    year: 2026
+  },
+  {
     id: "astar",
     name: "A* Pathfinding",
     areas: ["ai"],
@@ -154,7 +196,7 @@ export const PROJECTS = [
     blurb: "A* in two settings: threading a spiral maze, and a chip hunt gated by keys and doors.",
     desc: "Two agents built on A*. The first traverses two-dimensional spaces optimally toward a target position, shown here threading a spiral maze. The second plays a Chip's Challenge-style level, replanning as it goes to work out which route collects every chip without stranding itself behind a key and door combination. I had already tinkered with Unity's A* package on an earlier game project, so writing the search myself was what made the algorithm click.",
     tags: ["Java", "A* search", "Heuristic pathfinding", "Replanning"],
-    order: { ai: 8 },
+    order: { ai: 9 },
     media: {
       videos: [
         {
@@ -180,7 +222,7 @@ export const PROJECTS = [
     blurb: "K-means color quantization: most images survive on about 20 colors. The precursor to LAIGO.",
     desc: "A K-means experiment in unsupervised learning: cluster an image's pixels in color space, then repaint it using only the cluster centers. Running the same photo from 1 color up to 128 shows how fast it converges, and by roughly 20 colors most images look essentially intact. It was my way into unsupervised learning, and the quantization step went on to become part of LAIGO's mosaic pipeline.",
     tags: ["Python", "NumPy", "Pillow", "scikit-learn", "K-means", "Unsupervised learning"],
-    order: { ai: 11 },
+    order: { ai: 12 },
     links: [
       {
         kind: "repo",
@@ -227,7 +269,7 @@ export const PROJECTS = [
     blurb: "A minimax agent with alpha-beta pruning, playing Connect Four against another agent.",
     desc: "A Connect Four agent that searches with minimax and alpha-beta pruning, assuming the opponent takes whatever move is best for them and skipping branches that cannot change the outcome. It searches all the way down, with pruning keeping that tractable, and scores positions with an evaluation function I wrote myself. In the video two agents play each other on the course framework, one yellow and one red. It was my favorite of the algorithms from that class, and I still think pointing something similar at a turn-based RPG like Baldur's Gate 3 would be interesting.",
     tags: ["Java", "Minimax", "Alpha-beta pruning", "Adversarial search"],
-    order: { ai: 10 },
+    order: { ai: 11 },
     media: {
       videos: [
         { src: "home/a01baa_a63ba7b58f944f2686f0ca9c8f7e299b.mp4", width: 1080, height: 1080 }
@@ -242,7 +284,7 @@ export const PROJECTS = [
     blurb: "Real-time face detection and eight-way emotion classification, light enough for AR glasses.",
     desc: "A real-time webcam pipeline that finds faces and reads their expressions. A YOLOv8-nano face detector feeds an EfficientNet-B0 classifier that sorts each face into eight emotions: neutral, happy, sad, surprise, anger, disgust, fear, and contempt. I built it in under a day and kept every piece as small as possible, so it can plausibly run on a device like AR glasses.",
     tags: ["Python", "PyTorch", "YOLOv8", "EfficientNet-B0", "timm", "OpenCV"],
-    order: { ai: 6 },
+    order: { ai: 7 },
     links: [
       {
         kind: "repo",
@@ -265,7 +307,7 @@ export const PROJECTS = [
     blurb: "Boids flocking in the browser on plain canvas and vanilla JavaScript. Move your mouse to steer them.",
     desc: "I wrote a flocking simulation of 43 boids that runs in the browser, in plain HTML, CSS, and JavaScript with no libraries. Each boid sums three classic steering rules every frame: separation shoves it away from anyone inside 25px, harder the closer they are (weight 0.25); alignment turns it toward the average heading of neighbors within an 80px perception radius (0.03); and cohesion pulls it toward that group's average position (0.02). Steering force is capped at 2 and speed at 4.2, so the flock banks smoothly instead of snapping, and boids curve back inward once they come within 40px of an edge. Your mouse is a fourth force: a 1.5x repulsion inside 120px that scatters the flock as you sweep across it.",
     tags: ["JavaScript", "HTML Canvas", "Boids / flocking"],
-    order: { ai: 7 },
+    order: { ai: 8 },
     links: [
       {
         kind: "repo",
@@ -286,7 +328,7 @@ export const PROJECTS = [
     blurb: "A small PyTorch CNN that reads handwritten digits, with a visual audit tool for spotting errors.",
     desc: "A compact convolutional network in PyTorch that recognizes handwritten digits from MNIST. Two convolutional layers (16 and 32 channels, each with max pooling) feed fully connected layers that classify 28 by 28 grayscale images as digits 0 to 9, and the trained model scores 99.07% on the held-out test set. I also built training and testing loops and a visual audit tool that lays out a batch of predictions as a grid, so mistakes are easy to spot.",
     tags: ["Python", "PyTorch", "torchvision", "CNN", "Matplotlib"],
-    order: { ai: 9 },
+    order: { ai: 10 },
     links: [
       {
         kind: "repo",
@@ -315,7 +357,7 @@ export const PROJECTS = [
     blurb: "Simulated annealing on an assignment problem, accepting worse states while the temperature is high.",
     desc: "I wrote an agent that solves an assignment problem with simulated annealing: five agents matched to five items, scored on the total utility of the pairing. While the temperature is high it readily accepts worse states, which is what lets it climb out of local maxima, and as the temperature falls it turns greedier and settles toward the best arrangement it has found. The run in the video tracks the current score against the best score seen.",
     tags: ["Java", "Simulated annealing", "Local search"],
-    order: { ai: 12 },
+    order: { ai: 13 },
     media: {
       videos: [
         { src: "home/a01baa_1b725e01941f415db65bc180c3dea7b1.mp4", width: 1080, height: 1080 }
@@ -330,7 +372,7 @@ export const PROJECTS = [
     blurb: "Pulls a week of a stock's news, runs it through FinBERT and reduces it to one sentiment score.",
     desc: "A pipeline that turns a week of financial news into a single sentiment score for a stock. Given a ticker it pulls that company's recent coverage from Finnhub, fetches the full article text concurrently, and strips it back to something a model can read: source prefixes, ticker markup, boilerplate disclaimers and smart punctuation go, and near-duplicate articles are dropped. Each article then runs through FinBERT, a BERT model fine-tuned on financial text, which gives probabilities for negative, neutral and positive; I turn that into one signed number with tanh over the gap between positive and negative, so a single confident headline cannot swamp the rest, and average across the week. The run reports the label counts as a stacked bar with the most positive and most negative headlines beneath it.",
     tags: ["Python", "PyTorch", "Hugging Face Transformers", "FinBERT", "NLP", "pandas"],
-    order: { ai: 5 },
+    order: { ai: 6 },
     links: [
       {
         kind: "repo",
@@ -609,7 +651,7 @@ export const PROJECTS = [
     blurb: "A 3D Galaxian tribute whose enemies grow deadlier each round via a genetic algorithm.",
     desc: "A third-person dogfighting game in space, built as a 3D tribute to Galaxian (1979) with four enemy types drawn from the original. The part I am proudest of is the purple squadron: their Unreal behavior trees are driven by a genetic algorithm, so the enemies that did the most damage to you get their genes spliced and mutated into the next round's wave. I led a team of four and built the genetic enemies, the skybox, and the UI, and we finished the whole thing in under a week. It is a Windows download rather than a browser game.",
     tags: ["Unreal Engine", "Behavior trees", "Genetic algorithm", "3D", "Windows"],
-    order: { games: 3, ai: 4 },
+    order: { games: 3, ai: 5 },
     links: [
       {
         kind: "play",
