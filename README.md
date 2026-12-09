@@ -27,13 +27,14 @@ resume.
 npx http-server -p 8765 -c-1    # from the repository root
 ```
 
-Then open <http://127.0.0.1:8765/>. It has to be served over HTTP: browsers block ES modules on
+Then open <http://127.0.0.1:8765/> (any free port works). It has to be served over HTTP: browsers block ES modules on
 pages opened straight from disk (`file://`), so only the header would render.
 
 ## Layout
 
 ```
 index.html                  the page shell
+favicon.png                 the tab icon, carried over from the old site
 css/                        tokens and theme, then components, layout and one file per view
 js/
   main.js, app.js           entry point and controller (state, the 16ms loop, rendering)

@@ -629,6 +629,12 @@ export const PROJECTS = [
       ],
       images: [
         {
+          src: "games/galaxian_shop.webp",
+          width: 1774,
+          height: 998,
+          caption: "The upgrade shop: coins buy Hold to Shoot, a Health Upgrade or a Bomba"
+        },
+        {
           src: "repo/galaxian_itch_cover.webp",
           width: 1043,
           height: 571,
