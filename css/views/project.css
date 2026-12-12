@@ -62,6 +62,18 @@
 }
 .project__media--embed { gap: 8px; }
 
+/* The label row over an embed, with a usage tip at the far end */
+.project__media-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* the tip describes pointer input, so touch-only screens don't show it */
+@media (hover: none) {
+  .project__embed-tip { display: none; }
+}
+
 .project__figure {
   display: flex;
   flex-direction: column;

@@ -163,6 +163,12 @@
   background: rgba(20, 33, 24, .86);
   border-color: rgb(var(--tone) / .4);
 }
+/* A project of the hovered hub: a ring in its tone, kept quieter than the lit edge
+   (.85). The selected state below comes later in the cascade and wins over it. */
+.node.is-linked .node__pill {
+  border-color: rgb(var(--tone) / .55);
+  box-shadow: 0 0 14px rgb(var(--tone) / .12);
+}
 .node.is-hover .node__pill,
 .node.is-selected .node__pill {
   background: rgba(18, 29, 21, .94);

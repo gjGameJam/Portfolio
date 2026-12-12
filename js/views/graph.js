@@ -95,6 +95,8 @@ export class GraphView {
       const dim = dimFor(node.areas);
       el.classList.toggle("is-hover", hover === node.id);
       el.classList.toggle("is-selected", sel === node.id);
+      // a hovered hub lights its projects as well as the edges out to them
+      el.classList.toggle("is-linked", node.areas.includes(hover));
       el.classList.toggle("is-faded", dim === 0.12);
       el.classList.toggle("is-hidden", dim === 0);
       // the wrapper is a zero-size box at the node's point: clamp the card (236px wide,

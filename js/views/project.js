@@ -18,7 +18,10 @@ function mediaTemplate(p) {
   const { embed, videos = [], images = [] } = p.media || {};
   return html`
     ${embed && html`<div class="project__media project__media--embed">
-      <span class="eyebrow">Live demo</span>
+      <div class="project__media-head">
+        <span class="eyebrow">Live demo</span>
+        ${embed.tip && html`<span class="caption project__embed-tip">${embed.tip}</span>`}
+      </div>
       <iframe class="media-frame media-frame--embed" src="${embed.src}" title="${p.name} live demo" loading="lazy" style="height: ${embed.height}px"></iframe>
     </div>`}
     ${videos.length > 0 && html`<div class="project__media">

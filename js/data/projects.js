@@ -90,6 +90,12 @@ export const PROJECTS = [
           width: 1600,
           height: 1042,
           caption: "The glider's lift and drag forces, worked out on a whiteboard"
+        },
+        {
+          src: "home/folded_gameplay_v2.webp",
+          width: 1909,
+          height: 939,
+          caption: "Folded 2.0 mid-run: generation 4 gliders in flight, with the best-distance chart and leaderboard"
         }
       ]
     },
@@ -145,6 +151,50 @@ export const PROJECTS = [
     },
     thumb: "thumbs/laigo.webp",
     year: 2026
+  },
+  {
+    id: "emotion",
+    name: "FaceFigurer",
+    areas: ["ai"],
+    tier: 2,
+    blurb: "Real-time face detection and eight-way emotion classification, light enough for AR glasses.",
+    desc: "A real-time webcam pipeline that finds faces and reads their expressions. A YOLOv8-nano face detector feeds an EfficientNet-B0 classifier that sorts each face into eight emotions: neutral, happy, sad, surprise, anger, disgust, fear, and contempt. I built it in under a day and kept every piece as small as possible, so it can plausibly run on a device like AR glasses.",
+    tags: ["Python", "PyTorch", "YOLOv8", "EfficientNet-B0", "timm", "OpenCV"],
+    order: { ai: 7 },
+    links: [
+      {
+        kind: "repo",
+        label: "View on GitHub",
+        url: "https://github.com/gjGameJam/FaceFigurer",
+        primary: true
+      }
+    ],
+    media: {
+      videos: [
+        { src: "home/a01baa_cdd282993fa74979a1391f363c1f9068.mp4", width: 1918, height: 1020 }
+      ]
+    }
+  },
+  {
+    id: "flocking",
+    name: "Flocking",
+    areas: ["ai"],
+    tier: 2,
+    blurb: "Boids flocking in the browser on plain canvas and vanilla JavaScript. Move your mouse to steer them.",
+    desc: "I wrote a flocking simulation of 43 boids that runs in the browser, in plain HTML, CSS, and JavaScript with no libraries. Each boid sums three classic steering rules every frame: separation shoves it away from anyone inside 25px, harder the closer they are (weight 0.25); alignment turns it toward the average heading of neighbors within an 80px perception radius (0.03); and cohesion pulls it toward that group's average position (0.02). Steering force is capped at 2 and speed at 4.2, so the flock banks smoothly instead of snapping, and boids curve back inward once they come within 40px of an edge. Your mouse is a fourth force: a 1.5x repulsion inside 120px that scatters the flock as you sweep across it.",
+    tags: ["JavaScript", "HTML Canvas", "Boids / flocking"],
+    order: { ai: 8 },
+    links: [
+      {
+        kind: "repo",
+        label: "View on GitHub",
+        url: "https://github.com/gjGameJam/FlockingInteractive",
+        primary: true
+      }
+    ],
+    media: {
+      embed: { src: "assets/flocking/flock.html", height: 260, tip: "Hover to interact" }
+    }
   },
   {
     id: "oeisbot",
@@ -274,50 +324,6 @@ export const PROJECTS = [
       videos: [
         { src: "home/a01baa_a63ba7b58f944f2686f0ca9c8f7e299b.mp4", width: 1080, height: 1080 }
       ]
-    }
-  },
-  {
-    id: "emotion",
-    name: "FaceFigurer",
-    areas: ["ai"],
-    tier: 3,
-    blurb: "Real-time face detection and eight-way emotion classification, light enough for AR glasses.",
-    desc: "A real-time webcam pipeline that finds faces and reads their expressions. A YOLOv8-nano face detector feeds an EfficientNet-B0 classifier that sorts each face into eight emotions: neutral, happy, sad, surprise, anger, disgust, fear, and contempt. I built it in under a day and kept every piece as small as possible, so it can plausibly run on a device like AR glasses.",
-    tags: ["Python", "PyTorch", "YOLOv8", "EfficientNet-B0", "timm", "OpenCV"],
-    order: { ai: 7 },
-    links: [
-      {
-        kind: "repo",
-        label: "View on GitHub",
-        url: "https://github.com/gjGameJam/FaceFigurer",
-        primary: true
-      }
-    ],
-    media: {
-      videos: [
-        { src: "home/a01baa_cdd282993fa74979a1391f363c1f9068.mp4", width: 1918, height: 1020 }
-      ]
-    }
-  },
-  {
-    id: "flocking",
-    name: "Flocking",
-    areas: ["ai"],
-    tier: 3,
-    blurb: "Boids flocking in the browser on plain canvas and vanilla JavaScript. Move your mouse to steer them.",
-    desc: "I wrote a flocking simulation of 43 boids that runs in the browser, in plain HTML, CSS, and JavaScript with no libraries. Each boid sums three classic steering rules every frame: separation shoves it away from anyone inside 25px, harder the closer they are (weight 0.25); alignment turns it toward the average heading of neighbors within an 80px perception radius (0.03); and cohesion pulls it toward that group's average position (0.02). Steering force is capped at 2 and speed at 4.2, so the flock banks smoothly instead of snapping, and boids curve back inward once they come within 40px of an edge. Your mouse is a fourth force: a 1.5x repulsion inside 120px that scatters the flock as you sweep across it.",
-    tags: ["JavaScript", "HTML Canvas", "Boids / flocking"],
-    order: { ai: 8 },
-    links: [
-      {
-        kind: "repo",
-        label: "View on GitHub",
-        url: "https://github.com/gjGameJam/FlockingInteractive",
-        primary: true
-      }
-    ],
-    media: {
-      embed: { src: "assets/flocking/flock.html", height: 260 }
     }
   },
   {
@@ -581,69 +587,6 @@ export const PROJECTS = [
     role: "Commander UI, soldier's compass, base turrets, canyon map design"
   },
   {
-    id: "dusted",
-    name: "DusteD",
-    areas: ["games"],
-    tier: 2,
-    blurb: "A solo 36-hour idle game: click dust, buy Brad the Brick, watch the shelf fill up.",
-    desc: "A clicker and idle game about dust, made alone in about 36 hours for Ludum Dare 56, whose compo rules mean one person makes everything. I threw it together around a busy stretch of school: the programming took a few hours and the art took most of a day, because art is not what I do. You click a ball of dust and spend it at the Dust Depot on collectors that keep working while you are away, from a dust bunny and Mr. Marble up through Phillip the Penguin and Beembo the Frog, each about five times the last, and the shelf along the bottom fills with everything you own. It is the only game I have made every asset for, and it gave me a much greater appreciation for artists and solo developers.",
-    tags: ["Unreal Engine", "Aseprite"],
-    order: { games: 14 },
-    links: [
-      {
-        kind: "play",
-        label: "Play DusteD",
-        url: "https://gjgamejam.itch.io/dusted",
-        primary: true
-      },
-      { kind: "repo", label: "View on GitHub", url: "https://github.com/gjGameJam/DusteD" }
-    ],
-    media: {
-      images: [
-        {
-          src: "repo/dusted_itch_shelf_late.webp",
-          width: 1919,
-          height: 1079,
-          caption: "Late game: the shelf packed end to end with every collector, dust counting in the hundreds of millions"
-        },
-        {
-          src: "repo/dusted_itch_shop.webp",
-          width: 1908,
-          height: 1079,
-          caption: "The Dust Depot, listing all ten collectors with their dust per second, capacity, and price"
-        },
-        {
-          src: "repo/dusted_itch_shelf_early.webp",
-          width: 1919,
-          height: 1079,
-          caption: "Early game: 39 dust and a nearly empty shelf holding six dust bunnies"
-        },
-        {
-          src: "repo/dusted_itch_shelf_mid.webp",
-          width: 1919,
-          height: 1079,
-          caption: "Mid game: twelve million dust and seven species stocked on the shelf"
-        },
-        {
-          src: "repo/dusted_itch_menu.webp",
-          width: 1919,
-          height: 1079,
-          caption: "The DusteD main menu"
-        },
-        {
-          src: "repo/dusted_itch_cover.webp",
-          width: 1920,
-          height: 1080,
-          caption: "Cover art: every dust collector arranged around a dusty, cobwebbed frame"
-        }
-      ]
-    },
-    thumb: "thumbs/dusted.webp",
-    role: "Solo: all code and all art",
-    event: "Ludum Dare 56 (October 2024), compo",
-    year: 2024
-  },
-  {
     id: "galaxian",
     name: "Galaxian3D",
     areas: ["games", "ai"],
@@ -686,91 +629,6 @@ export const PROJECTS = [
     },
     thumb: "thumbs/galaxian.webp",
     role: "Team lead; genetic enemies, skybox and UI"
-  },
-  {
-    id: "engine",
-    name: "Game Engine",
-    areas: ["games"],
-    tier: 2,
-    blurb: "A networked game engine built from scratch, with ZeroMQ multiplayer and SFML rendering.",
-    desc: "A flexible, networked game engine I built alone for the game engines course in my game development concentration. It runs a client-server architecture for multiplayer over ZeroMQ, using Pub/Sub for broadcast state and Req/Rep for direct exchanges, and renders its figures through SFML. It was my first C++ project, written while I was still learning C, so the conventions are rougher than what I would write today.",
-    tags: ["C++", "ZeroMQ", "SFML", "Client-server multiplayer"],
-    order: { games: 6 }
-  },
-  {
-    id: "wasteland",
-    name: "Golden Wasteland",
-    areas: ["games"],
-    tier: 2,
-    blurb: "Scavenge the desert by day, run a restaurant by night, and every appliance you buy upgrades the scavenging.",
-    desc: "A pixel art game split between two scenes: by day a small robot scavenges an arid golden wasteland against a timer, by night it runs the Golden Dragon, a food store where the takings buy new appliances. The appliances are the upgrade tree, so fitting out the kitchen raises what you can do outside: a \"Wasteland patty flipper 9000\" buys pickup range, and your carrying capacity climbs from ten rocks to sixty. I programmed the restaurant side and the handoff between the two scenes, which is where the whole loop lives. I led the team of three.",
-    tags: ["Unity", "C#"],
-    order: { games: 13 },
-    links: [
-      {
-        kind: "play",
-        label: "Play Golden Wasteland",
-        url: "https://fiargin.itch.io/the-golden-wasteland",
-        primary: true
-      }
-    ],
-    media: {
-      images: [
-        {
-          src: "games/a01baa_1c3e98b9a21747a996a4604c6bbf4866.webp",
-          width: 1024,
-          height: 1024,
-          caption: "Golden Wasteland title art: a small robot carrying a crate across golden sand while a huge golden dragon coils around the frame"
-        },
-        {
-          src: "games/a01baa_3c40c9ede61c4a158f55cda9568ed4f0.webp",
-          width: 1027,
-          height: 573,
-          caption: "The robot outside the Golden Dragon storefront, carrying capacity at ten"
-        },
-        {
-          src: "games/a01baa_293b416d5563403b802053c3b29c1b1a.webp",
-          width: 1025,
-          height: 573,
-          caption: "The robot carrying a gold nugget past two giant buried dragon claws, capacity now sixty"
-        },
-        {
-          src: "games/a01baa_e903ad3072c64114aaa32db0a51a4b59.webp",
-          width: 1025,
-          height: 577,
-          caption: "The Golden Dragon kitchen before upgrades, every appliance a silhouette marked with a question mark"
-        },
-        {
-          src: "games/a01baa_d338483fe13745118690e6c52c49f622.webp",
-          width: 1030,
-          height: 578,
-          caption: "The same kitchen fitted out in gold, with a tooltip for the Wasteland patty flipper 9000"
-        }
-      ]
-    },
-    thumb: "thumbs/wasteland.webp",
-    role: "Team lead; restaurant programming and the communication between scenes"
-  },
-  {
-    id: "graphics",
-    name: "Graphics Engine",
-    areas: ["games"],
-    tier: 2,
-    blurb: "Rasterizing textured triangles in WebGL, with modulate and replace texture modes.",
-    desc: "A rasterizer written in WebGL and JavaScript that renders images and colors through the graphics pipeline, supporting both modulate and replace texture modes. Triangle strip compression was the part that stuck with me, since it feeds straight into generating triangle meshes dynamically for the glider work in Folded.",
-    tags: ["JavaScript", "WebGL", "Rasterization", "Texture mapping"],
-    order: { games: 7 },
-    media: {
-      images: [
-        {
-          src: "home/a01baa_84da9a943abc42d08361eeec8f00dab0.webp",
-          width: 639,
-          height: 632,
-          caption: "Textured triangles rendered through the rasterizer"
-        }
-      ]
-    },
-    thumb: "thumbs/graphics.webp"
   },
   {
     id: "hellspawner",
@@ -881,54 +739,6 @@ export const PROJECTS = [
     thumb: "thumbs/sixfloors.webp"
   },
   {
-    id: "skyrates",
-    name: "Skyrates",
-    areas: ["games"],
-    tier: 2,
-    blurb: "Kobold sky pirates: parkour the floating islands for loot, upgrade the airship, then fight for the sky.",
-    desc: "An open-world adventure where you play a kobold sky pirate. On the floating islands you parkour to crack open procedurally generated chests, then spend the haul upgrading your airship so you can sail further out, and between islands the sky is open water where you fight enemy ships and find new land. It is released and playable, and stays a prototype in the sense that the world grows by adding islands. I was lead developer on a team of six, writing the enemy ship behavior trees and the player ship programming, helping build the chest generation, and putting the UI on Unreal's Common UI plugin so it plays properly on a controller.",
-    tags: ["Unreal Engine"],
-    order: { games: 10 },
-    links: [
-      {
-        kind: "play",
-        label: "Play Skyrates",
-        url: "https://gjgamejam.itch.io/skyrates",
-        primary: true
-      }
-    ],
-    media: {
-      images: [
-        {
-          src: "repo/skyrates_itch_island.webp",
-          width: 1920,
-          height: 1080,
-          caption: "A low-poly island floating in the clouds with a ship moored at its edge and more islands in the distance"
-        },
-        {
-          src: "repo/skyrates_itch_airship.webp",
-          width: 738,
-          height: 822,
-          caption: "The kobold beside the airship: a dragon-headed hull slung under a spiked balloon bearing a crimson dragon crest"
-        },
-        {
-          src: "repo/skyrates_itch_ruin.webp",
-          width: 1920,
-          height: 1080,
-          caption: "The kobold at the foot of a huge cracked stone ruin"
-        },
-        {
-          src: "repo/skyrates_itch_logo.webp",
-          width: 630,
-          height: 500,
-          caption: "The Skyrates logo painted in pixel art on a ship sail"
-        }
-      ]
-    },
-    thumb: "thumbs/skyrates.webp",
-    role: "Lead developer: enemy ship behavior trees, player ship programming, chest generation, Common UI"
-  },
-  {
     id: "sumo",
     name: "Sumo Slapshot",
     areas: ["games"],
@@ -978,6 +788,202 @@ export const PROJECTS = [
     role: "Lead programmer",
     event: "Triangle Game Jam 2025 (Grant helped plan and organize)",
     year: 2025
+  },
+  {
+    id: "dusted",
+    name: "DusteD",
+    areas: ["games"],
+    tier: 3,
+    blurb: "A solo 36-hour idle game: click dust, buy Brad the Brick, watch the shelf fill up.",
+    desc: "A clicker and idle game about dust, made alone in about 36 hours for Ludum Dare 56, whose compo rules mean one person makes everything. I threw it together around a busy stretch of school: the programming took a few hours and the art took most of a day, because art is not what I do. You click a ball of dust and spend it at the Dust Depot on collectors that keep working while you are away, from a dust bunny and Mr. Marble up through Phillip the Penguin and Beembo the Frog, each about five times the last, and the shelf along the bottom fills with everything you own. It is the only game I have made every asset for, and it gave me a much greater appreciation for artists and solo developers.",
+    tags: ["Unreal Engine", "Aseprite"],
+    order: { games: 14 },
+    links: [
+      {
+        kind: "play",
+        label: "Play DusteD",
+        url: "https://gjgamejam.itch.io/dusted",
+        primary: true
+      },
+      { kind: "repo", label: "View on GitHub", url: "https://github.com/gjGameJam/DusteD" }
+    ],
+    media: {
+      images: [
+        {
+          src: "repo/dusted_itch_shelf_late.webp",
+          width: 1919,
+          height: 1079,
+          caption: "Late game: the shelf packed end to end with every collector, dust counting in the hundreds of millions"
+        },
+        {
+          src: "repo/dusted_itch_shop.webp",
+          width: 1908,
+          height: 1079,
+          caption: "The Dust Depot, listing all ten collectors with their dust per second, capacity, and price"
+        },
+        {
+          src: "repo/dusted_itch_shelf_early.webp",
+          width: 1919,
+          height: 1079,
+          caption: "Early game: 39 dust and a nearly empty shelf holding six dust bunnies"
+        },
+        {
+          src: "repo/dusted_itch_shelf_mid.webp",
+          width: 1919,
+          height: 1079,
+          caption: "Mid game: twelve million dust and seven species stocked on the shelf"
+        },
+        {
+          src: "repo/dusted_itch_menu.webp",
+          width: 1919,
+          height: 1079,
+          caption: "The DusteD main menu"
+        },
+        {
+          src: "repo/dusted_itch_cover.webp",
+          width: 1920,
+          height: 1080,
+          caption: "Cover art: every dust collector arranged around a dusty, cobwebbed frame"
+        }
+      ]
+    },
+    thumb: "thumbs/dusted.webp",
+    role: "Solo: all code and all art",
+    event: "Ludum Dare 56 (October 2024), compo",
+    year: 2024
+  },
+  {
+    id: "engine",
+    name: "Game Engine",
+    areas: ["games"],
+    tier: 3,
+    blurb: "A networked game engine built from scratch, with ZeroMQ multiplayer and SFML rendering.",
+    desc: "A flexible, networked game engine I built alone for the game engines course in my game development concentration. It runs a client-server architecture for multiplayer over ZeroMQ, using Pub/Sub for broadcast state and Req/Rep for direct exchanges, and renders its figures through SFML. It was my first C++ project, written while I was still learning C, so the conventions are rougher than what I would write today.",
+    tags: ["C++", "ZeroMQ", "SFML", "Client-server multiplayer"],
+    order: { games: 6 }
+  },
+  {
+    id: "wasteland",
+    name: "Golden Wasteland",
+    areas: ["games"],
+    tier: 3,
+    blurb: "Scavenge the desert by day, run a restaurant by night, and every appliance you buy upgrades the scavenging.",
+    desc: "A pixel art game split between two scenes: by day a small robot scavenges an arid golden wasteland against a timer, by night it runs the Golden Dragon, a food store where the takings buy new appliances. The appliances are the upgrade tree, so fitting out the kitchen raises what you can do outside: a \"Wasteland patty flipper 9000\" buys pickup range, and your carrying capacity climbs from ten rocks to sixty. I programmed the restaurant side and the handoff between the two scenes, which is where the whole loop lives. I led the team of three.",
+    tags: ["Unity", "C#"],
+    order: { games: 13 },
+    links: [
+      {
+        kind: "play",
+        label: "Play Golden Wasteland",
+        url: "https://fiargin.itch.io/the-golden-wasteland",
+        primary: true
+      }
+    ],
+    media: {
+      images: [
+        {
+          src: "games/a01baa_1c3e98b9a21747a996a4604c6bbf4866.webp",
+          width: 1024,
+          height: 1024,
+          caption: "Golden Wasteland title art: a small robot carrying a crate across golden sand while a huge golden dragon coils around the frame"
+        },
+        {
+          src: "games/a01baa_3c40c9ede61c4a158f55cda9568ed4f0.webp",
+          width: 1027,
+          height: 573,
+          caption: "The robot outside the Golden Dragon storefront, carrying capacity at ten"
+        },
+        {
+          src: "games/a01baa_293b416d5563403b802053c3b29c1b1a.webp",
+          width: 1025,
+          height: 573,
+          caption: "The robot carrying a gold nugget past two giant buried dragon claws, capacity now sixty"
+        },
+        {
+          src: "games/a01baa_e903ad3072c64114aaa32db0a51a4b59.webp",
+          width: 1025,
+          height: 577,
+          caption: "The Golden Dragon kitchen before upgrades, every appliance a silhouette marked with a question mark"
+        },
+        {
+          src: "games/a01baa_d338483fe13745118690e6c52c49f622.webp",
+          width: 1030,
+          height: 578,
+          caption: "The same kitchen fitted out in gold, with a tooltip for the Wasteland patty flipper 9000"
+        }
+      ]
+    },
+    thumb: "thumbs/wasteland.webp",
+    role: "Team lead; restaurant programming and the communication between scenes"
+  },
+  {
+    id: "graphics",
+    name: "Graphics Engine",
+    areas: ["games"],
+    tier: 3,
+    blurb: "Rasterizing textured triangles in WebGL, with modulate and replace texture modes.",
+    desc: "A rasterizer written in WebGL and JavaScript that renders images and colors through the graphics pipeline, supporting both modulate and replace texture modes. Triangle strip compression was the part that stuck with me, since it feeds straight into generating triangle meshes dynamically for the glider work in Folded.",
+    tags: ["JavaScript", "WebGL", "Rasterization", "Texture mapping"],
+    order: { games: 7 },
+    media: {
+      images: [
+        {
+          src: "home/a01baa_84da9a943abc42d08361eeec8f00dab0.webp",
+          width: 639,
+          height: 632,
+          caption: "Textured triangles rendered through the rasterizer"
+        }
+      ]
+    },
+    thumb: "thumbs/graphics.webp"
+  },
+  {
+    id: "skyrates",
+    name: "Skyrates",
+    areas: ["games"],
+    tier: 3,
+    blurb: "Kobold sky pirates: parkour the floating islands for loot, upgrade the airship, then fight for the sky.",
+    desc: "An open-world adventure where you play a kobold sky pirate. On the floating islands you parkour to crack open procedurally generated chests, then spend the haul upgrading your airship so you can sail further out, and between islands the sky is open water where you fight enemy ships and find new land. It is released and playable, and stays a prototype in the sense that the world grows by adding islands. I was lead developer on a team of six, writing the enemy ship behavior trees and the player ship programming, helping build the chest generation, and putting the UI on Unreal's Common UI plugin so it plays properly on a controller.",
+    tags: ["Unreal Engine"],
+    order: { games: 10 },
+    links: [
+      {
+        kind: "play",
+        label: "Play Skyrates",
+        url: "https://gjgamejam.itch.io/skyrates",
+        primary: true
+      }
+    ],
+    media: {
+      images: [
+        {
+          src: "repo/skyrates_itch_island.webp",
+          width: 1920,
+          height: 1080,
+          caption: "A low-poly island floating in the clouds with a ship moored at its edge and more islands in the distance"
+        },
+        {
+          src: "repo/skyrates_itch_airship.webp",
+          width: 738,
+          height: 822,
+          caption: "The kobold beside the airship: a dragon-headed hull slung under a spiked balloon bearing a crimson dragon crest"
+        },
+        {
+          src: "repo/skyrates_itch_ruin.webp",
+          width: 1920,
+          height: 1080,
+          caption: "The kobold at the foot of a huge cracked stone ruin"
+        },
+        {
+          src: "repo/skyrates_itch_logo.webp",
+          width: 630,
+          height: 500,
+          caption: "The Skyrates logo painted in pixel art on a ship sail"
+        }
+      ]
+    },
+    thumb: "thumbs/skyrates.webp",
+    role: "Lead developer: enemy ship behavior trees, player ship programming, chest generation, Common UI"
   },
 
   // Cybersecurity
