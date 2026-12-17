@@ -32,10 +32,23 @@ export const SHEET_MIN_VH = 0.4;
 // the `ms === 16` test in tools/regression/regress.py too.
 export const TICK_MS = 16;
 
-// Ambient motion once the graph has settled: "drift", "settled" or "static".
+// Ambient motion of the graph round its solved layout: "drift", "settled" (a third of
+// it) or "static".
 export const MOTION = "drift";
 
-// Rest length of a project's link to its hub, in stage pixels at full width.
+// Desktop drift, in stage pixels: the furthest a project wanders by itself, where the
+// layout leaves it that much room (js/graph/desktop-layout.js works out each one's
+// allowance), and how far a hub wanders, carrying its projects with it on top of that.
+export const DRIFT = 14;
+export const HUB_DRIFT = 4;
+
+// Desktop places, by hand. The layout puts the most relevant projects (tier, then order
+// in the area) nearest the middle of the stage; a project listed here takes the place the
+// one it names would have had. Only swaps within one area make sense.
+export const PLACES = { dusted: "skyrates", skyrates: "graphics", graphics: "mittens", mittens: "dusted" };
+
+// The scale of the desktop web, in stage pixels: the longest spoke is MAX_REACH of these
+// (js/graph/desktop-layout.js), where the stage has the room.
 export const LINK_LENGTH = 185;
 
 // A phone's stage is too small to spread the web out, so compact lays it out on a canvas
@@ -47,5 +60,5 @@ export const LINK_LENGTH = 185;
 export const COMPACT_LAYOUT_W = 560;
 export const COMPACT_LAYOUT_AREA = 600000;
 
-// The stage size the simulation seeds against before the first measurement.
+// The stage size the layout is solved for if the stage cannot be measured at boot.
 export const INITIAL_STAGE = { w: 1200, h: 680 };

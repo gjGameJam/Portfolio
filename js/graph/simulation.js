@@ -1,30 +1,49 @@
-// The force layout behind the graph: three area hubs pinned to a triangle, each
-// project linked to its hubs by a spring, everything repelling everything, and
-// a positional pass that clears overlapping labels. Coordinates are stage pixels;
-// the camera (camera.js) never changes them.
+// What moves the graph: three area hubs and the projects linked to them, in layout
+// pixels (the stage's on desktop, a scaled-up canvas on compact; see App#layout). The
+// camera (camera.js) never changes these coordinates.
+//
+// Nothing is simulated on screen. A layout is solved once per canvas size and pill size,
+// by desktop-layout.js or compact-layout.js, which give every hub and project a home
+// (tx, ty). Each step then only eases a node toward its home plus a small ambient drift,
+// so the drift can never push the layout around and no constraint is ever fought live.
 //
 // Nodes carry hw/hh, the measured half-extents of their label pills, which
-// views/graph.js writes back as it paints. Until measured they fall back to 70/17.
-//
-// Compact (a phone) does not run these forces: it solves its layout once per size in
-// compact-layout.js and eases toward it. See stepCompact.
+// GraphView#measure writes. Until measured the layouts fall back to 70/17.
 
 import { solveCompact } from "./compact-layout.js";
+import { hubSites, solveDesktop } from "./desktop-layout.js";
+import { hash } from "../lib/hash.js";
 
-// Compact's ambient drift, in canvas pixels either way, and how fast a node closes on
-// its home (a share of the distance per step). compact-layout.js leaves GAP between
-// pills, enough that drifting never makes two touch.
+// Compact's ambient drift, in canvas pixels either way on each axis. compact-layout.js
+// leaves GAP between pills, enough that drifting never makes two touch.
 const DRIFT = 3;
+// How fast a node closes on its home plus drift: a share of the distance per step. It is
+// what turns a new solve (a resize, a web font arriving) into a glide.
 const EASE = 0.1;
 
+// Each node drifts on its own rhythm: three sine waves an axis, with
+// these periods in seconds, stretched per node to between RHYTHM_MIN and RHYTHM_MAX of
+// them, and these shares of the movement. No two nodes keep time, and one node's path
+// does not repeat for hours.
+const PERIODS = { x: [11, 17, 29], y: [13, 19, 31] };
+const SHARES = [0.5, 0.3, 0.2];
+const RHYTHM_MIN = 0.7;
+const RHYTHM_MAX = 1.3;
+
 export class Simulation {
-  constructor({ areas, projects, width, height, linkLength, motion, compact = false }) {
+  // `drift` is the furthest a project wanders by itself on desktop, where it has the
+  // room (the layout gives each its own allowance, `roam`); `hubDrift` is how far a hub
+  // wanders, which its projects ride along with on top of their own.
+  constructor({ areas, projects, width, height, linkLength, motion, drift = 0, hubDrift = 0, places = {}, compact = false }) {
+    this.places = places;
     this.linkLength = linkLength;
     this.motion = motion;
+    this.drift = drift;
+    this.hubDrift = hubDrift;
     this.compact = compact;
     this.frame = 0;
-    this.anchorFrom = 0;
-    this.settled = false;
+    this.layoutKey = null;
+    this.solved = null;   // which layout the homes came from: "desktop", "compact", or null before the first
     this.seed(areas, projects, width, height);
   }
 
@@ -32,221 +51,112 @@ export class Simulation {
     return this.hubs.concat(this.nodes);
   }
 
-  static triangle(w, h) {
-    // equilateral, centred, sized to the shorter axis so it fills the vertical space
-    const cx = w / 2, cy = h * 0.5;
-    const R = Math.min(w * 0.36, (h - Math.min(168, h * 0.26)) / 1.5);
-    return [-150, -30, 90].map(deg => {
-      const a = deg * Math.PI / 180;
-      return [cx + Math.cos(a) * R, cy + Math.sin(a) * R];
-    });
-  }
-
+  // The hubs and nodes themselves. Their positions here only stand in until the first
+  // solve, which places every node outright.
   seed(areas, projects, w, h) {
-    const tri = Simulation.triangle(w, h);
+    const sites = hubSites(w, h);
     this.hubs = areas.map((a, i) => ({
-      id: a.id, area: a, hub: true, r: 69,
-      x: tri[i][0], y: tri[i][1], vx: 0, vy: 0, ph: i * 2.1
+      id: a.id, area: a, hub: true, r: 69, ph: i * 2.1, beat: beatOf(a.id),
+      x: sites[i].x, y: sites[i].y
     }));
-    const cx = w / 2, cy = h / 2;
-    const base = this.linkLength;
-    const seed = {}, ring = {};
-    const own = {};
-    areas.forEach(a => { own[a.id] = []; });
-    const multi = [];
-    projects.forEach(p => { p.areas.length === 1 ? own[p.areas[0]].push(p) : multi.push(p); });
-
-    // each hub's own projects fan out on an arc facing away from the triangle's centre,
-    // on two alternating rings so a 13-child hub still fits without piling up
-    areas.forEach((a, i) => {
-      const hb = this.hubs[i];
-      const out = Math.atan2(hb.y - cy, hb.x - cx);
-      // tier 1 seeds on the inner ring, tier 3 furthest out
-      const list = own[a.id].slice().sort((x, y) => x.tier - y.tier), n = list.length;
-      const rings = n > 8 ? 3 : 2;
-      const spread = n > 8 ? Math.PI * 1.0 : n > 4 ? Math.PI * 0.95 : Math.PI * 0.6;
-      list.forEach((p, k) => {
-        const ang = n === 1 ? out : out + (k / (n - 1) - 0.5) * spread;
-        const mul = 1 + Math.min(rings - 1, p.tier - 1 + (k % 2) * (rings > 2 ? 1 : 0)) * 0.42;
-        ring[p.id] = mul;
-        seed[p.id] = [hb.x + Math.cos(ang) * base * mul, hb.y + Math.sin(ang) * base * mul];
-      });
+    this.nodes = projects.map((p, i) => {
+      const hubs = [...new Set(p.areas.map(id => this.hubs.find(hb => hb.id === id)).filter(Boolean))];
+      return {
+        id: p.id, p, areas: p.areas, hubs, beat: beatOf(p.id),
+        x: hubs.reduce((s, hb) => s + hb.x, 0) / (hubs.length || 1) || w / 2,
+        y: hubs.reduce((s, hb) => s + hb.y, 0) / (hubs.length || 1) || h / 2
+      };
     });
-    multi.forEach((p, k) => {
-      const hs = p.areas.map(id => this.hubs.find(x => x.id === id));
-      const mx = hs.reduce((s, x) => s + x.x, 0) / hs.length;
-      const my = hs.reduce((s, x) => s + x.y, 0) / hs.length;
-      ring[p.id] = 1;
-      seed[p.id] = [mx + (k % 2 ? 60 : -60), my + (k % 2 ? 34 : -34)];
-    });
-
-    this.nodes = projects.map((p, i) => ({
-      id: p.id, p, areas: p.areas, r: 26, ph: i * 0.87,
-      ringMul: ring[p.id] || 1,
-      x: seed[p.id][0], y: seed[p.id][1], vx: 0, vy: 0
-    }));
   }
 
-  // The stage changed size: let everything settle again before drift anchors it.
-  resetAnchors() {
-    this.anchorFrom = this.frame || 0;
-    this.settled = false;
-    for (const n of this.all) { n.hx = undefined; n.hy = undefined; }
-  }
-
-  // One step. `frozen` holds the ids (hovered, selected, focused area) that must
-  // not move, so a card or panel never chases its node.
-  step(w, h, frozen) {
-    const motion = this.motion;
-    if (motion === "static" && this.settled) return;
-    if (this.compact) return this.stepCompact(w, h, frozen);
-    const fit = Math.min(1, Math.min(w / 1180, h / 660));
-    const link = this.linkLength * Math.max(0.5, fit);
-    const all = this.all;
-    const t = this.frame / 60;
-
-    const tri = Simulation.triangle(w, h);
-    for (let i = 0; i < this.hubs.length; i++) {
-      const hb = this.hubs[i], p = tri[i];
-      hb.vx += (p[0] - hb.x) * 0.014;
-      hb.vy += (p[1] - hb.y) * 0.014;
-    }
-    for (const n of this.nodes) {
-      for (const id of n.areas) {
-        const hb = this.hubs.find(x => x.id === id);
-        const dx = hb.x - n.x, dy = hb.y - n.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const f = (d - link * (n.ringMul || 1)) * 0.0055;
-        n.vx += (dx / d) * f * 6;
-        n.vy += (dy / d) * f * 6;
-      }
-      n.vx += (w / 2 - n.x) * 0.0006;
-      n.vy += (h / 2 - n.y) * 0.0006;
-    }
-    for (let i = 0; i < all.length; i++) {
-      for (let k = i + 1; k < all.length; k++) {
-        const a = all[i], b = all[k];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 0.01;
-        const bothHubs = a.hub && b.hub;
-        const min = bothHubs ? a.r + b.r + 96 : a.r + b.r + 34;
-        // repulsion stays at full strength as the stage narrows; only link length shrinks
-        const rep = (a.hub || b.hub ? 5200 : 3000 * Math.max(0.55, fit)) / (d * d);
-        let f = rep;
-        if (d < min) f += (min - d) * (bothHubs ? 0.14 : 0.06);
-        a.vx -= (dx / d) * f; a.vy -= (dy / d) * f;
-        b.vx += (dx / d) * f; b.vy += (dy / d) * f;
-        if (bothHubs && d < min) {
-          // hard separation: hubs and their labels can never overlap at any stage width
-          const push = (min - d) / 2;
-          a.x -= (dx / d) * push; a.y -= (dy / d) * push;
-          b.x += (dx / d) * push; b.y += (dy / d) * push;
-        }
-      }
-    }
-    const amp = motion === "drift" ? 0.048 : motion === "settled" ? 0.015 : 0;
-    const anchored = this.frame > (this.anchorFrom || 0) + 300;
-    for (const n of all) {
-      if (anchored && n.hx === undefined) { n.hx = n.x; n.hy = n.y; }
-      if (amp && anchored) {
-        n.vx += Math.sin(t * 0.55 + n.ph) * amp;
-        n.vy += Math.cos(t * 0.44 + n.ph * 1.3) * amp;
-      }
-      n.vx *= 0.9; n.vy *= 0.9;
-      if (frozen.has(n.id)) { n.vx = 0; n.vy = 0; } else { n.x += n.vx; n.y += n.vy; }
-      if (anchored) {
-        // keep every node inside a small disc around its settled home so drift can never reorder or cross edges
-        const lim = n.hub ? 7 : 11;
-        const ox = n.x - n.hx, oy = n.y - n.hy;
-        const od = Math.hypot(ox, oy);
-        if (od > lim) { n.x = n.hx + (ox / od) * lim; n.y = n.hy + (oy / od) * lim; n.vx *= 0.4; n.vy *= 0.4; }
-      }
-      const padX = Math.min(n.hub ? 90 : 96, w * 0.1);
-      const padTop = n.hub ? Math.max(n.r + 6, Math.min(84, h * 0.13)) : Math.min(52, h * 0.13);
-      const padBot = n.hub ? Math.max(n.r + 6, Math.min(84, h * 0.13)) : Math.min(60, h * 0.13);
-      n.x = Math.max(padX, Math.min(w - padX, n.x));
-      n.y = Math.max(padTop, Math.min(h - padBot, n.y));
-    }
-    // clamping can re-introduce overlaps at the stage edges, so alternate the two
-    for (let r = 0; r < 6; r++) {
-      this.separate(3);
-      for (const n of all) {
-        const padX = n.hub ? Math.min(90, w * 0.1) : (n.hw || 70) + 14;
-        const padY = n.hub ? Math.max(n.r + 6, Math.min(84, h * 0.13)) : Math.min(30, h * 0.08);
-        n.x = Math.max(padX, Math.min(w - padX, n.x));
-        n.y = Math.max(padY, Math.min(h - padY, n.y));
-      }
-    }
-    if (motion === "static" && this.frame > 240) this.settled = true;
-  }
-
-  // The compact step. The first step at a canvas size, and any step after a pill's
-  // measured size changes, solves the layout (compact-layout.js), which gives every node
-  // a home. Otherwise nothing is solved: each node eases toward its home plus a small
-  // drift, so it can never be pushed around by the constraints the solve already met.
-  // A node in `frozen` stops drifting where it is, but still follows its home if a new
-  // solve moves it. A solve on the first step places the nodes outright; a later one (a
-  // rotation, a resize, a web font arriving) lets them glide to their new homes.
-  stepCompact(w, h, frozen) {
-    const key = Math.round(w) + "x" + Math.round(h) + ":" +
+  // Solve the layout for this canvas if anything it depends on has changed: the mode, the
+  // canvas size, or a pill's measured size. The first solve, and any before the first
+  // step, places the nodes at their homes outright; a later one (a resize, a rotation, a
+  // web font arriving) leaves them where they are, to glide to the new homes.
+  solve(w, h) {
+    const key = (this.compact ? "c" : "d") + Math.round(w) + "x" + Math.round(h) + ":" +
       this.nodes.map(n => Math.round(n.hw || 0) + "," + Math.round(n.hh || 0)).join(";");
-    if (key !== this.layoutKey) {
-      this.layoutKey = key;
+    // a stage with no size (hidden, or not laid out yet) has no layout to solve
+    if (key === this.layoutKey || !(w > 0 && h > 0 && Number.isFinite(w + h))) return;
+    this.layoutKey = key;
+    if (this.compact) {
       solveCompact({ hubs: this.hubs, nodes: this.nodes, w, h });
-      if (!this.frame) for (const n of this.all) { n.x = n.tx; n.y = n.ty; }
-      this.laidOut = true;
+    } else {
+      // Once the web is on screen a new solve starts from it, so it shifts rather than
+      // reshuffles. Homes from the compact layout are no start for this one.
+      solveDesktop({
+        hubs: this.hubs, nodes: this.nodes, w, h,
+        linkLength: this.linkLength, hubDrift: this.hubDrift, places: this.places,
+        warm: this.solved === "desktop" && this.frame > 0
+      });
     }
-    const amp = this.motion === "drift" ? DRIFT : this.motion === "settled" ? DRIFT * 0.3 : 0;
-    const t = this.frame / 60;
+    if (!this.solved || !this.frame) for (const n of this.all) { n.x = n.tx; n.y = n.ty; }
+    this.solved = this.compact ? "compact" : "desktop";
+  }
+
+  // One step. `frozen` holds the ids (hovered, selected, focused area) whose own drift
+  // stops, so a card or panel does not chase its node. A frozen hub holds still; a frozen
+  // project still rides its hub's few slow pixels unless the hub is frozen too. All of
+  // them still follow their homes if a new solve moves them.
+  step(w, h, frozen) {
+    this.solve(w, h);
+    if (!this.solved) return;   // no stage to lay out on yet
+    const scale = this.motion === "drift" ? 1 : this.motion === "settled" ? 0.3 : 0;
+    // each node keeps its own clock, stopped while it is frozen, so that on release it
+    // carries on from where it held instead of darting to where it would have been
+    for (const n of this.all) if (!frozen.has(n.id)) n.clock = (n.clock || 0) + 1 / 60;
+    if (this.compact) this.sway(scale, frozen);
+    else this.wander(scale, frozen);
     for (const n of this.all) {
-      if (!frozen.has(n.id)) {
-        n.driftX = Math.sin(t * 0.55 + n.ph) * amp * (n.hub ? 0.6 : 1);
-        n.driftY = Math.cos(t * 0.44 + n.ph * 1.3) * amp * (n.hub ? 0.6 : 1);
-      }
       n.x += (n.tx + (n.driftX || 0) - n.x) * EASE;
       n.y += (n.ty + (n.driftY || 0) - n.y) * EASE;
-      n.vx = 0; n.vy = 0;
     }
   }
 
-  // Positional overlap resolution against measured pill boxes: velocity impulses alone
-  // cannot clear 24 wide labels before drift anchoring freezes them in place.
-  separate(passes) {
-    const all = this.all;
-    // hubs are circles: use the circumscribed half-extent so a pill can't slide into the flanks
-    const halfW = n => n.hub ? n.r * 1.08 + 5 : (n.hw || 70) + 8;
-    const halfH = n => n.hub ? n.r * 1.08 + 5 : (n.hh || 17) + 9;
-    for (let pass = 0; pass < passes; pass++) {
-      let moved = false;
-      for (let i = 0; i < all.length; i++) {
-        for (let k = i + 1; k < all.length; k++) {
-          const a = all[i], b = all[k];
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const ox = halfW(a) + halfW(b) - Math.abs(dx);
-          const oy = halfH(a) + halfH(b) - Math.abs(dy);
-          if (ox <= 0 || oy <= 0) continue;
-          moved = true;
-          const aFix = a.hub && !b.hub, bFix = b.hub && !a.hub;
-          const sa = aFix ? 0 : bFix ? 1 : 0.5, sb = 1 - sa;
-          if (ox / (halfW(a) + halfW(b)) < oy / (halfH(a) + halfH(b))) {
-            const s = (dx < 0 ? -1 : 1) * (ox + 0.6);
-            shift(a, -s * sa, 0); shift(b, s * sb, 0);
-          } else {
-            const s = (dy < 0 ? -1 : 1) * (oy + 0.6);
-            shift(a, 0, -s * sa); shift(b, 0, s * sb);
-          }
-        }
-      }
-      if (!moved) break;
+  // Compact's drift: every node on its own rhythm, within DRIFT either way on each axis
+  // (a hub, 0.6 of it). Its layout leaves the same clearance everywhere, so there is no
+  // allowance to read and nothing rides anything.
+  sway(scale, frozen) {
+    // wave() stays within 1 / sqrt(2), so this is the reach that makes an axis' limit DRIFT
+    const reach = DRIFT * Math.SQRT2 * scale;
+    for (const n of this.all) {
+      // a frozen node's clock is stopped, so this holds it; and it brings a drift held
+      // from the desktop layout inside this one's limit
+      n.driftX = wave(n.beat.x, n.clock) * reach * (n.hub ? 0.6 : 1);
+      n.driftY = wave(n.beat.y, n.clock) * reach * (n.hub ? 0.6 : 1);
     }
   }
 
-  // Union box of a hub and every project hanging off it, in stage pixels. Compact measures
+  // Desktop's drift. A hub wanders a little and its projects ride along with it, the way
+  // things on one tether move together; each project adds a wander of its own, as far as
+  // the layout found room for round it (roam), so no two can ever touch. A frozen project
+  // holds its own wander but goes on riding its hub (a few slow pixels at most): the
+  // layout's allowances count on a hub's projects moving as one.
+  wander(scale, frozen) {
+    for (const hb of this.hubs) {
+      const reach = (hb.roam || 0) * scale;
+      hb.driftX = wave(hb.beat.x, hb.clock) * reach;
+      hb.driftY = wave(hb.beat.y, hb.clock) * reach;
+    }
+    for (const n of this.nodes) {
+      const reach = Math.min(n.roam || 0, this.drift) * scale;
+      // (a frozen project's clock is stopped; if a new solve left it less room, the same
+      // point of its rhythm is simply nearer home)
+      n.ownX = wave(n.beat.x, n.clock) * reach;
+      n.ownY = wave(n.beat.y, n.clock) * reach;
+      let rideX = 0, rideY = 0;
+      for (const hb of n.hubs) { rideX += hb.driftX || 0; rideY += hb.driftY || 0; }
+      n.driftX = (n.ownX || 0) + rideX / (n.hubs.length || 1);
+      n.driftY = (n.ownY || 0) + rideY / (n.hubs.length || 1);
+    }
+  }
+
+  // Union box of a hub and every project hanging off it, in layout pixels. It measures
   // the homes rather than the drifting positions, so a camera framed on it holds still.
   areaBox(id) {
     const hub = this.hubs.find(x => x.id === id);
     if (!hub) return null;
-    const home = this.compact && this.laidOut;
+    const home = !!this.solved;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const add = (n, dy, hw, hh) => {
       const cx = home ? n.tx : n.x, cy = (home ? n.ty : n.y) + dy;
@@ -263,8 +173,21 @@ export class Simulation {
   }
 }
 
-function shift(n, dx, dy) {
-  n.x += dx; n.y += dy;
-  if (n.hx !== undefined) { n.hx += dx; n.hy += dy; }
-  n.vx *= 0.5; n.vy *= 0.5;
+// A node's own rhythm: for each axis, three waves as [angular speed, phase, share], fixed
+// by its id.
+function beatOf(id) {
+  const axis = (periods, salt) => periods.map((seconds, k) => [
+    2 * Math.PI / (seconds * (RHYTHM_MIN + (RHYTHM_MAX - RHYTHM_MIN) * hash(id, salt + k * 2))),
+    2 * Math.PI * hash(id, salt + k * 2 + 1),
+    SHARES[k]
+  ]);
+  return { x: axis(PERIODS.x, 10), y: axis(PERIODS.y, 20) };
+}
+
+// One axis of a wander at time t (seconds), within 1 / sqrt(2) either way, so that the
+// two axes together never leave the unit circle.
+function wave(waves, t) {
+  let v = 0;
+  for (const [speed, phase, share] of waves) v += Math.sin(t * speed + phase) * share;
+  return v * Math.SQRT1_2;
 }

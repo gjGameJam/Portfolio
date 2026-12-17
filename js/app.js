@@ -14,7 +14,8 @@
 // drawer's content; positions and easing are written every tick by paint().
 
 import {
-  COMPACT_H, COMPACT_LAYOUT_AREA, COMPACT_LAYOUT_W, COMPACT_W, DRAWER_MAX_W, DRAWER_VW, INITIAL_STAGE, LINK_LENGTH, MOTION, TICK_MS
+  COMPACT_H, COMPACT_LAYOUT_AREA, COMPACT_LAYOUT_W, COMPACT_W, DRAWER_MAX_W, DRAWER_VW, DRIFT, HUB_DRIFT, PLACES, INITIAL_STAGE,
+  LINK_LENGTH, MOTION, TICK_MS
 } from "./config.js";
 import { SITE } from "./data/site.js";
 import { aimCamera, keepCovered, sheetHeight, viewport } from "./graph/camera.js";
@@ -63,18 +64,19 @@ export class App {
       onList: () => this.setState({ mode: "list", iso: null, sel: null, hover: null })
     });
 
-    // A phone opens on the List view, which hides the stage until the first Graph tap.
-    // The initial HTML still shows it, so measure it now in its compact layout: the
-    // simulation then settles at the phone's size rather than re-settling on that tap.
+    // Measure the stage now, so the layout is solved for its real size before the first
+    // paint. A phone opens on the List view, which hides the stage until the first Graph
+    // tap; the initial HTML still shows it, so it is measured here in its compact layout
+    // rather than solved again on that tap.
     if (this.state.compact) {
       this.root.toggleAttribute("data-compact", true);
       this.header.update(this.state);
-      const r = this.stage.getBoundingClientRect();
-      if (r.width >= 40) {
-        this.size = { w: r.width, h: r.height };
-        this.measured = { w: r.width, h: r.height };
-        this.stageTop = r.top;
-      }
+    }
+    const r = this.stage.getBoundingClientRect();
+    if (r.width >= 40) {
+      this.size = { w: r.width, h: r.height };
+      this.measured = { w: r.width, h: r.height };
+      this.stageTop = r.top;
     }
     this.sizeSheet();
 
@@ -82,7 +84,7 @@ export class App {
     this.sim = new Simulation({
       areas: AREAS, projects: PROJECTS,
       width: layout.w, height: layout.h,
-      linkLength: LINK_LENGTH, motion: MOTION, compact: this.state.compact
+      linkLength: LINK_LENGTH, motion: MOTION, drift: DRIFT, hubDrift: HUB_DRIFT, places: PLACES, compact: this.state.compact
     });
     this.cam = { x: layout.w / 2, y: layout.h / 2, k: 1 };
     this.camTarget = { ...this.cam };
@@ -93,15 +95,17 @@ export class App {
       onNodeClick: id => this.toggleProject(id),
       onEmptyClick: () => this.stepUp()
     });
-    // Compact solves its layout from the pills' sizes, so take them now, while the stage
-    // still shows, and again whenever a web font lands and changes them. Otherwise the
+    // The layout is solved from the pills' sizes, so take them now, while the stage still
+    // shows, and again whenever a web font lands and changes them. Otherwise a phone's
     // first Graph tap would find the sizes changed and rearrange the web in front of you.
-    if (this.state.compact) this.graph.measure();
-    const refit = () => { if (this.state.compact) this.graph.measure(); };
+    this.graph.measure();
+    const refit = () => this.graph.measure();
     if (document.fonts) {
       document.fonts.ready.then(refit);
       document.fonts.addEventListener("loadingdone", refit);
     }
+    // solved before the first paint, so the web never shows part-way to its layout
+    this.sim.solve(layout.w, layout.h);
     this.arcs = new ArcsView(this.root, { onStep: id => this.setArea(id) });
     this.drawer = new DrawerView(this.root, {
       onClose: () => this.stepUp(),
@@ -115,7 +119,7 @@ export class App {
     renderContact(this.contactView, SITE);
 
     this.render();
-    this.graph.paint(this.state, this.sim.frame, false);
+    this.graph.paint(this.state);
     window.addEventListener("resize", this.measure);
     document.addEventListener("keydown", e => { if (e.key === "Escape") this.stepUp(); });
     // compact zooms out of an area by pinching; the sheet scrolls instead
@@ -182,17 +186,21 @@ export class App {
       this.measured = { w: r.width, h: r.height };
       this.size = { w: r.width, h: r.height };
       this.stageTop = r.top;
-      if (changed || compact !== this.state.compact) {
-        if (changed) this.sim.resetAnchors();
+      // the simulation solves again by itself when the size or the mode is new
+      const switched = compact !== this.state.compact;
+      if (changed || switched) {
         this.setState({ compact });
         this.sim.compact = compact;
       }
-      // the stage shows, so this reading needs none of GraphView#measure's hide-and-show
-      if (compact) this.graph.measure();
+      // The stage shows, so this reading needs none of GraphView#measure's hide-and-show.
+      // Desktop reads the pills only when something could have changed them (fonts are
+      // caught at boot): a pill's dot is still shrinking for a moment after a hover ends,
+      // and a reading taken then would solve the layout again for a size that is not real.
+      if (compact || changed || switched) this.graph.measure();
     } else {
       // The stage is hidden, so its size can't be read, but the List and Contact
       // views still need the right layout when the window is resized under them.
-      // The stage re-measures (and resets its anchors) when it shows again.
+      // The stage re-measures when it shows again.
       const compact = isCompact();
       if (compact !== this.state.compact) {
         this.sim.compact = compact;
@@ -264,7 +272,7 @@ export class App {
   paint() {
     const st = this.state;
     const vp = this.viewport();
-    this.graph.paint(st, this.sim.frame);
+    this.graph.paint(st);
     this.graph.setCamera(this.cam, vp);
     this.drawer.paint({ compact: st.compact, open: this.open, swap: this.swap });
     this.graph.setDim(st.sel ? this.open * 0.18 : 0);

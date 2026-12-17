@@ -1,8 +1,8 @@
-// The compact (phone) layout. Desktop runs a live force simulation every frame; a phone
-// canvas is tall and narrow, and live forces there never settle: labels pushed off one
-// constraint land on another and jump back and forth. So compact solves the layout once
+// The compact (phone) layout. A phone canvas is tall and narrow, and forces of the
+// desktop kind (desktop-layout.js) do not settle there: labels pushed off one constraint
+// land on another and jump back and forth. So compact solves its layout another way, once
 // per canvas size and pill size, into a home (tx, ty) for every hub and project, and the
-// simulation only eases each node toward its home plus a small drift (Simulation#stepCompact).
+// simulation only eases each node toward its home plus a small drift (Simulation#step).
 //
 // The solve, in three stages:
 //

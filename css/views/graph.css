@@ -20,8 +20,8 @@
   touch-action: none;
 }
 
-/* The camera is a transform on this one layer. The simulation underneath keeps
-   running in unchanged stage-pixel coordinates, so zooming never re-settles it. */
+/* The camera is a transform on this one layer. The layout underneath stays in
+   unchanged stage-pixel coordinates, so zooming never moves a node's home. */
 .world {
   position: absolute;
   inset: 0;

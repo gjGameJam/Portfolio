@@ -112,21 +112,12 @@ export class GraphView {
     }
   }
 
-  // Every frame: node positions, measured label sizes, and edge endpoints. At startup
-  // it runs once with measure = false, so the first frame already shows the seeded
-  // layout without taking a pill measurement before the simulation's first step.
-  paint({ hover, iso, compact }, frame, measure = true) {
+  // Every frame: node positions and edge endpoints.
+  paint({ hover, iso }) {
     for (const n of this.sim.all) {
       const el = this.els.get(n.id);
       el.style.left = n.x + "px";
       el.style.top = n.y + "px";
-      // re-measure periodically: the label's max-width transition means the first
-      // reading after mount is narrower than the pill's true settled width. Compact
-      // measures on its own schedule instead, see measure().
-      if (measure && !compact && !n.hub && (n.hw === undefined || frame % 45 === 0)) {
-        const b = el.firstElementChild.getBoundingClientRect();
-        if (b.width > 10) { n.hw = Math.max(n.hw || 0, b.width / 2); n.hh = b.height / 2; }
-      }
     }
     const hubs = {};
     for (const hub of this.sim.hubs) hubs[hub.id] = hub;
@@ -145,7 +136,7 @@ export class GraphView {
     }
   }
 
-  // Compact's measurement of every pill, which its layout is solved from. It reads layout
+  // The measurement of every pill, which the layouts are solved from. It reads layout
   // sizes (offsetWidth ignores the camera's scale) of pills at rest, since a hovered or
   // selected pill draws a larger dot. The List view hides the stage, and a hidden pill
   // has no size, so the stage is shown just for the reading: the browser does not paint
